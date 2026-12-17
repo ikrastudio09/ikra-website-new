@@ -7,12 +7,9 @@ import ClientsSection from '@/Components/Clients';
 import ProductsSection from '@/Components/Products'; 
 import TestimonialsSection from '@/Components/Testimonial';
 import ContactSection from '@/Components/Contact';
-import Footer from '@/Components/Footer';
-import Navbar from '@/Components/Navbar';
 export default function Home() {
   return (
     <main>
-      <Navbar/> 
       <HeroContent/>
       <AboutSection />
       <FeaturedWork/>
@@ -22,7 +19,6 @@ export default function Home() {
       <ProductsSection/>
       <TestimonialsSection/>
       <ContactSection/>
-      <Footer/>
     </main>
   );
 }
