@@ -21,7 +21,7 @@ import Link from "next/link";
 const clients = [
   { name: "Celeste", logo: "/Images/celeste.jpeg" },
   { name: "Knotch", logo: "/Images/knotch.jpeg" },
-  { name: "Rajput Royals", logo: "/Images/rajput.jpeg" },
+  { name: "Rajput Royals", logo: "/Images/Rajput.jpeg" },
   { name: "Rexory", logo: "/Images/rex.png" },
   { name: "Keptalive", logo: "/Images/keptalive.png" },
   { name: "The 101 Shop", logo: "/Images/101.png" },
@@ -37,7 +37,7 @@ const clients = [
   { name: "Visva Setu Exim", logo: "/Images/vse.jpeg" },
   { name: "Malu Medico Pvt. Ltd.", logo: "/Images/malu.jpeg" },
   { name: "Velanka", logo: "/Images/velanka.jpeg" },
-  { name: "Majalekar Cold Storage", logo: "/Images/majalekar.jpeg" },
+  { name: "Majalekar Cold Storage", logo: "/Images/Majalekar.jpeg" },
   { name: "Lord Balaji Associates", logo: "/Images/lba.png" },
 ];
 
