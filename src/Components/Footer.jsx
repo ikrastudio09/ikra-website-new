@@ -10,24 +10,38 @@ const Footer = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const handleScroll = async (id) => {
-    if (pathname !== "/") {
-      await router.push("/", { scroll: false });
-    }
+  const handleScroll = async (target) => {
+  let targetPath = "/";
+  let targetId = target;
 
-    requestAnimationFrame(() => {
-      const el = document.getElementById(id);
-      if (!el) return;
+  if (target.includes("#")) {
+    const parts = target.split("#");
+    targetPath = parts[0] || "/";
+    targetId = parts[1];
+  }
 
-      const yOffset = -60;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+  if (pathname !== targetPath) {
+    await router.push(targetPath, { scroll: false });
 
-      window.scrollTo({
-        top: y,
-        behavior: "smooth",
-      });
-    });
-  };
+    setTimeout(() => {
+      scrollToSection(targetId);
+    }, 500);
+  } else {
+    scrollToSection(targetId);
+  }
+};
+
+const scrollToSection = (id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  const y = el.getBoundingClientRect().top + window.scrollY - 60;
+
+  window.scrollTo({
+    top: y,
+    behavior: "smooth",
+  });
+};
 
   return (
     <footer className="bg-[#0B0B0D] text-white font-[Barlow]">
@@ -62,10 +76,11 @@ const Footer = () => {
 
             <ul className="space-y-3">
               {[
-                ["Our Process", "process"],
-                ["Our Portfolio", "portfolio"],
+                ["Our Products", "products"],
+                ["Our Portfolio", "work"],
                 ["Testimonials", "testimonials"],
-                ["FAQs", "faqs"],
+                ["Our Clients", "clients"],
+                ["Our Services", "services"],
               ].map(([label, id]) => (
                 <li key={id}>
                   <button
@@ -90,7 +105,7 @@ const Footer = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => handleScroll("portfolio")}
+                  onClick={() => handleScroll("/#work")}
                   className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
                 >
                   Web Development
@@ -100,7 +115,27 @@ const Footer = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => handleScroll("portfolio")}
+                  onClick={() => handleScroll("/#products")}
+                  className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
+                >
+                  Software Development
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleScroll("/Product#cricket")}
+                  className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
+                >
+                  App Development
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleScroll("#logo")}
                   className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
                 >
                   Logo Design
@@ -110,17 +145,7 @@ const Footer = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => handleScroll("portfolio")}
-                  className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
-                >
-                  Graphic Designing
-                </button>
-              </li>
-
-              <li>
-                <button
-                  type="button"
-                  onClick={() => handleScroll("services")}
+                  onClick={() => handleScroll("/#services")}
                   className="text-[#92979D] text-sm font-[Montserrat] font-light hover:text-[#00CFE8] transition-colors duration-300"
                 >
                   UI/UX Design
@@ -216,14 +241,14 @@ const Footer = () => {
 
           <div className="flex gap-8 font-[Montserrat] font-light">
             <Link
-              href="/TermsAndConditions"
+              href="/Terms"
               className="text-[#92979D] text-sm hover:text-white transition-colors duration-300"
             >
               Terms & Conditions
             </Link>
 
             <Link
-              href="/PrivacyPolicy"
+              href="/Privacy"
               className="text-[#92979D] text-sm hover:text-white transition-colors duration-300"
             >
               Privacy Policy

@@ -48,9 +48,9 @@ const GRAPHICS = [
 
 /* ---------- Visiting cards (standard 3.5 x 2 in = 7:4) ---------- */
 const CARD_SETS = [
-  { brand: 'Celeste', front: '/Images/cvf.png', back: '/Images/cvb1.png' },
-  { brand: 'Rexory Studio', front: '/Images/rexvf.jpeg', back: '/Images/rexvb.jpeg' },
   { brand: 'Kokumi', front: '/Images/kokumib.png', back: '/Images/kokumif.png' },
+  { brand: 'Rexory Studio', front: '/Images/rexvf.jpeg', back: '/Images/rexvb.jpeg' },
+  { brand: 'Celeste', front: '/Images/cvf.png', back: '/Images/cvb1.png' },
 ];
 
 /* ---------- Social media campaigns ---------- */
@@ -136,7 +136,7 @@ export default function Page() {
             </p>
           </div>
 
-          <div className="mt-10 space-y-3">
+                    <div className="mt-10">
             {(() => {
               const fit = (img) => {
                 if (!img.naturalWidth || !img.naturalHeight) return;
@@ -146,17 +146,15 @@ export default function Page() {
                 f.style.flexGrow = r;
               };
 
-              const rows = [GRAPHICS.slice(0, 3), GRAPHICS.slice(3, 7), GRAPHICS.slice(7)];
-
-              return rows.map((row, ri) => (
-                <div key={ri} className="grid grid-cols-2 items-start gap-3 lg:flex lg:items-stretch">
+              const renderRow = (row, ri) => (
+                <div key={ri} className="flex items-stretch gap-2 md:gap-3">
                   {row.map((g) => {
                     const guess = g.size === 'wide' ? 1.6 : g.size === 'tall' ? 0.65 : 0.8;
                     return (
                       <figure
                         key={g.src}
                         style={{ aspectRatio: guess, flexGrow: guess, flexBasis: 0 }}
-                        className={`${g.size === 'wide' ? 'col-span-2' : ''} group relative min-w-0 overflow-hidden border border-white/10 bg-[#17191D] transition-colors hover:border-[#00CFE8] lg:col-span-1`}
+                        className="group relative min-w-0 overflow-hidden border border-white/10 bg-[#17191D] transition-colors hover:border-[#00CFE8]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -178,7 +176,23 @@ export default function Page() {
                     );
                   })}
                 </div>
-              ));
+              );
+
+              // laptop / iPad 13: rows of 3 / 4 / 5 (unchanged)
+              const desktopRows = [GRAPHICS.slice(0, 3), GRAPHICS.slice(3, 7), GRAPHICS.slice(7)];
+
+              // iPad mini / phones: rows of 2
+              const compactRows = [];
+              for (let i = 0; i < GRAPHICS.length; i += 2) {
+                compactRows.push(GRAPHICS.slice(i, i + 2));
+              }
+
+              return (
+                <>
+                  <div className="hidden space-y-3 lg:block">{desktopRows.map(renderRow)}</div>
+                  <div className="space-y-2 md:space-y-3 lg:hidden">{compactRows.map(renderRow)}</div>
+                </>
+              );
             })()}
           </div>
         </div>

@@ -66,8 +66,8 @@ export default function ServicesMasonry() {
   const [activeIndex, setActiveIndex] = useState(null);
 
   return (
-    <section className="bg-[#F4F5F6] text-[#0B0B0D] pt-10 pb-14 font-[Barlow] tracking-normal antialiased">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="services" className="bg-[#F4F5F6] text-[#0B0B0D] pt-10 pb-14 font-[Barlow] tracking-normal antialiased">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6">
         <div className="text-center">
           <div className="flex items-center justify-center gap-4 mb-3">
             <span className="text-[#656B72] uppercase tracking-[0.25em] text-xs font-[Montserrat]">

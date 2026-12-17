@@ -105,7 +105,7 @@ export default function AboutSection() {
             </p>
 
             {/* Features */}
-            <div className="mt-12 grid gap-8 sm:grid-cols-3 sm:gap-0">
+            <div className="mt-12 hidden gap-8 sm:grid sm:grid-cols-3 sm:gap-0">
               {features.map((item, i) => (
                 <div
                   key={item.title}

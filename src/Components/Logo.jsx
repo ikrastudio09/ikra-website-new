@@ -26,6 +26,7 @@ const logos = [
 export default function LogoSection() {
   return (
     <section
+      id="logo"
       aria-labelledby="logos-heading"
       className="w-full bg-[#0B0B0D] py-16 text-white sm:py-20 lg:py-8"
     >
@@ -73,7 +74,7 @@ export default function LogoSection() {
       </div>
 
       {/* Logo grid – full width, no side space, no gaps (1px hairline dividers) */}
-      <div className="mx-auto mt-12 w-full px-[50px] sm:mt-16">
+      <div className="mx-auto mt-12 w-full px-[10px] sm:mt-16 sm:px-[50px]">
         <div className="border-y border-white/[0.06]">
           <ul className="grid grid-cols-2 gap-px bg-white/[0.06] md:grid-cols-4">
             {logos.map((logo) => (

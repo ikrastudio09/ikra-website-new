@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Barlow, Montserrat } from "next/font/google";
 
@@ -19,13 +19,6 @@ const montserrat = Montserrat({
 const AUTOPLAY_MS = 5000;
 const TICK_MS = 50;
 
-/**
- * Images: /public/projects/<slug>/1.jpg ... 5.jpg
- *  - 1.jpg  = big preview on the left (laptop mockup / hero screenshot)
- *  - 2-5.jpg = page screenshots shown in the right-hand strip (4 visible,
- *    add more and the strip scrolls)
- */
-
 const projects = [
   {
     slug: "knotch",
@@ -38,12 +31,12 @@ const projects = [
     stack: ["Next.js", "Tailwind CSS", "MongoDB", "Node.js"],
     url: "https://www.knotch.in/",
     shots: [
-    { src: "/Images/knotch1.jpeg", alt: "Knotch hero section 1" },
-    { src: "/Images/knotch2.jpeg", alt: "Knotch hero section 2" },
-    { src: "/Images/knotch3.jpeg", alt: "Knotch collection" },
-    { src: "/Images/knotch4.jpeg", alt: "Knotch products" },
-    { src: "/Images/knotch5.jpeg", alt: "Knotch details" },
-  ],
+      { src: "/Images/knotch1.jpeg", alt: "Knotch hero section 1" },
+      { src: "/Images/knotch2.jpeg", alt: "Knotch hero section 2" },
+      { src: "/Images/knotch3.jpeg", alt: "Knotch collection" },
+      { src: "/Images/knotch4.jpeg", alt: "Knotch products" },
+      { src: "/Images/knotch5.jpeg", alt: "Knotch details" },
+    ],
   },
   {
     slug: "keptalive",
@@ -56,12 +49,12 @@ const projects = [
     stack: ["Next.js", "Tailwind CSS", "Shopify", "SQL"],
     url: "https://www.keptalive.in/",
     shots: [
-    { src: "/Images/keptalive1.jpeg", alt: "Keptalive hero section" },
-    { src: "/Images/keptalive2.jpeg", alt: "Keptalive carousel" },
-    { src: "/Images/keptalive3.jpeg", alt: "Keptalive products grid" },
-    { src: "/Images/keptalive4.jpeg", alt: "Keptalive products page" },
-    { src: "/Images/keptalive5.jpeg", alt: "Keptalive brand identity" },
-  ],
+      { src: "/Images/keptalive1.jpeg", alt: "Keptalive hero section" },
+      { src: "/Images/keptalive2.jpeg", alt: "Keptalive carousel" },
+      { src: "/Images/keptalive3.jpeg", alt: "Keptalive products grid" },
+      { src: "/Images/keptalive4.jpeg", alt: "Keptalive products page" },
+      { src: "/Images/keptalive5.jpeg", alt: "Keptalive brand identity" },
+    ],
   },
   {
     slug: "rajput-royals",
@@ -73,13 +66,13 @@ const projects = [
     timeline: "2 Weeks",
     stack: ["Next.js", "Tailwind CSS", "Mail JS"],
     url: "https://www.rajputroyals.in/",
-     shots: [
-    { src: "/Images/rajput1.jpeg", alt: "Rajput Royals hero section" },
-    { src: "/Images/rajput2.jpeg", alt: "Rajput Royals Amenities" },
-    { src: "/Images/rajput3.jpeg", alt: "Rajput Royals grid" },
-    { src: "/Images/rajput5.jpeg", alt: "About Rajput Royals" },
-    { src: "/Images/rajput4.jpeg", alt: "Rajput Royals Story" },
-  ],
+    shots: [
+      { src: "/Images/rajput1.jpeg", alt: "Rajput Royals hero section" },
+      { src: "/Images/rajput2.jpeg", alt: "Rajput Royals Amenities" },
+      { src: "/Images/rajput3.jpeg", alt: "Rajput Royals grid" },
+      { src: "/Images/rajput5.jpeg", alt: "About Rajput Royals" },
+      { src: "/Images/rajput4.jpeg", alt: "Rajput Royals Story" },
+    ],
   },
   {
     slug: "rexory",
@@ -92,12 +85,12 @@ const projects = [
     stack: ["Next.js", "Tailwind CSS", "Framer Motion", "Mail JS"],
     url: "https://www.rexory.in/",
     shots: [
-    { src: "/Images/rex1.jpeg", alt: "Rexory hero section" },
-    { src: "/Images/rex2.jpeg", alt: "Rexory about us page" },
-    { src: "/Images/rex3.jpeg", alt: "Designers Modes" },
-    { src: "/Images/rex4.jpeg", alt: "Designer Skill set" },
-    { src: "/Images/rex5.jpeg", alt: "Rexory Portfolio" },
-  ],
+      { src: "/Images/rex1.jpeg", alt: "Rexory hero section" },
+      { src: "/Images/rex2.jpeg", alt: "Rexory about us page" },
+      { src: "/Images/rex3.jpeg", alt: "Designers Modes" },
+      { src: "/Images/rex4.jpeg", alt: "Designer Skill set" },
+      { src: "/Images/rex5.jpeg", alt: "Rexory Portfolio" },
+    ],
   },
   {
     slug: "blissfulnest",
@@ -110,12 +103,12 @@ const projects = [
     stack: ["Next.js", "Tailwind CSS", "Stripe", "Mail JS"],
     url: "https://www.blissfulnestdesignstudio.in/",
     shots: [
-    { src: "/Images/bds1.jpeg", alt: "Blissfulnest Design Studio hero section" },
-    { src: "/Images/bds2.jpeg", alt: "Blissfulnest Design Studio transformation" },
-    { src: "/Images/bds3.jpeg", alt: "About Blissfulnest Design Studio " },
-    { src: "/Images/bds4.jpeg", alt: "Blissfulnest Design Studio Features" },
-    { src: "/Images/bds5.jpeg", alt: "Blissfulnest Design Studio FAQ" },
-  ],
+      { src: "/Images/bds1.jpeg", alt: "Blissfulnest Design Studio hero section" },
+      { src: "/Images/bds2.jpeg", alt: "Blissfulnest Design Studio transformation" },
+      { src: "/Images/bds3.jpeg", alt: "About Blissfulnest Design Studio " },
+      { src: "/Images/bds4.jpeg", alt: "Blissfulnest Design Studio Features" },
+      { src: "/Images/bds5.jpeg", alt: "Blissfulnest Design Studio FAQ" },
+    ],
   },
   {
     slug: "datagenixai",
@@ -128,12 +121,12 @@ const projects = [
     stack: ["Next.js", "Tailwind CSS", "Node.js", "Mail JS"],
     url: "https://www.datagenix.in/",
     shots: [
-    { src: "/Images/dg1.jpeg", alt: "DatagenixAi Services" },
-    { src: "/Images/dg2.jpeg", alt: "DatagenixAi Services" },
-    { src: "/Images/dg3.jpeg", alt: "DatagenixAi Services" },
-    { src: "/Images/dg4.jpeg", alt: "DatagenixAi Services" },
-    { src: "/Images/dg5.jpeg", alt: "DatagenixAi Services" },
-  ],
+      { src: "/Images/dg1.jpeg", alt: "DatagenixAi Services" },
+      { src: "/Images/dg2.jpeg", alt: "DatagenixAi Services" },
+      { src: "/Images/dg3.jpeg", alt: "DatagenixAi Services" },
+      { src: "/Images/dg4.jpeg", alt: "DatagenixAi Services" },
+      { src: "/Images/dg5.jpeg", alt: "DatagenixAi Services" },
+    ],
   },
 ];
 
@@ -146,6 +139,9 @@ export default function FeaturedWork() {
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
 
+  const tabsRef = useRef(null);
+  const tabRefs = useRef([]);
+
   const total = projects.length;
 
   const goTo = (index) => {
@@ -153,6 +149,14 @@ export default function FeaturedWork() {
     setShot(0);
     setProgress(0);
   };
+
+  // keep the active tab first on the left (phone/tablet)
+  useEffect(() => {
+    const box = tabsRef.current;
+    const el = tabRefs.current[active];
+    if (!box || !el) return;
+    box.scrollTo({ left: el.offsetLeft, behavior: "smooth" });
+  }, [active]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -185,7 +189,7 @@ export default function FeaturedWork() {
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className={`${barlow.variable} ${montserrat.variable} relative w-full bg-[#0B0B0D] px-6 py-20 text-white sm:px-10 lg:px-16 lg:py-14`}
+      className={`${barlow.variable} ${montserrat.variable} relative w-full overflow-hidden bg-[#0B0B0D] px-6 py-20 text-white sm:px-10 lg:px-16 lg:py-14`}
     >
       <div className="mx-auto max-w-7xl">
         {/* ───────── Header ───────── */}
@@ -211,50 +215,55 @@ export default function FeaturedWork() {
 
         {/* ───────── Tabs ───────── */}
         <div
+          ref={tabsRef}
           role="tablist"
           aria-label="Featured website projects"
-          className="mt-9 overflow-x-auto border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative mt-9 flex overflow-x-auto border-b border-white/10 lg:justify-between [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="flex min-w-[820px] items-stretch justify-between">
-            {projects.map((p, i) => {
-              const isActive = i === active;
-              return (
-                <div key={p.slug} className="flex items-stretch">
-                  {i !== 0 && (
-                    <span className="my-auto h-4 w-px bg-white/15" aria-hidden="true" />
-                  )}
-                  <button
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => goTo(i)}
-                    className="group relative flex items-center gap-3 px-5 pb-3.5 pt-3 focus-visible:outline-none"
+          {projects.map((p, i) => {
+            const isActive = i === active;
+            return (
+              <div
+                key={p.slug}
+                className="flex shrink-0 basis-1/3 items-stretch lg:basis-auto"
+              >
+                {i !== 0 && (
+                  <span className="my-auto h-4 w-px bg-white/15" aria-hidden="true" />
+                )}
+                <button
+                  ref={(el) => (tabRefs.current[i] = el)}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => goTo(i)}
+                  className="group relative flex flex-1 items-center gap-2 whitespace-nowrap px-3 pb-3.5 pt-3 focus-visible:outline-none lg:flex-none lg:gap-3 lg:px-5"
+                >
+                  <span className="font-[family-name:var(--font-montserrat)] text-[10px] font-light text-[#92979D]">
+                    {pad(i + 1)}
+                  </span>
+                  <span
+                    className={`font-[family-name:var(--font-barlow)] text-[11px] font-semibold uppercase tracking-[0.04em] transition-colors duration-300 sm:text-xs ${
+                      isActive
+                        ? "text-white"
+                        : "text-white/70 group-hover:text-white group-focus-visible:text-white"
+                    }`}
                   >
-                    <span className="font-[family-name:var(--font-montserrat)] text-[10px] font-light text-[#92979D]">
-                      {pad(i + 1)}
-                    </span>
-                    <span
-                      className={`font-[family-name:var(--font-barlow)] text-xs font-semibold uppercase tracking-[0.06em] transition-colors duration-300 ${
-                        isActive
-                          ? "text-white"
-                          : "text-white/70 group-hover:text-white group-focus-visible:text-white"
-                      }`}
-                    >
-                      {p.name}
-                    </span>
-                    <span
-                      className={`absolute inset-x-0 -bottom-px h-[2px] bg-[#00CFE8] transition-opacity duration-500 ${
-                        isActive ? "opacity-100" : "opacity-0 group-hover:opacity-40"
-                      }`}
-                    />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    {p.name}
+                  </span>
+                  <span
+                    className={`absolute inset-x-0 -bottom-px h-[2px] bg-[#00CFE8] transition-opacity duration-500 ${
+                      isActive ? "opacity-100" : "opacity-0 group-hover:opacity-40"
+                    }`}
+                  />
+                </button>
+              </div>
+            );
+          })}
+          {/* spacer so the last tabs can also scroll to the left edge */}
+          <span aria-hidden="true" className="shrink-0 basis-2/3 lg:hidden" />
         </div>
 
-        {/* ───────── Panels (stacked, cross-fade) ───────── */}
-        <div className="mt-8 grid">
+        {/* ───────── Panels (stacked) ───────── */}
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)]">
           {projects.map((p, i) => {
             const isActive = i === active;
             const current = isActive ? shot : 0;
@@ -265,33 +274,89 @@ export default function FeaturedWork() {
                 key={p.slug}
                 role="tabpanel"
                 aria-hidden={!isActive}
-                className={`col-start-1 row-start-1 grid gap-10 transition-all duration-700 ease-out lg:grid-cols-[minmax(0,30fr)_minmax(0,70fr)] lg:gap-8 ${
+                className={`col-start-1 row-start-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6 xl:grid-cols-[minmax(0,30fr)_minmax(0,70fr)] xl:gap-8 ${
                   isActive
-                    ? "visible translate-y-0 opacity-100"
+                    ? "visible translate-y-0 opacity-100 transition-[opacity,transform] duration-500 ease-out"
                     : "pointer-events-none invisible translate-y-3 opacity-0"
                 }`}
               >
-                {/* ── Left column ── */}
-                <div className="flex flex-col lg:justify-between lg:py-2">
+                {/* ── Right column (shown FIRST on phone/tablet, right on desktop) ── */}
+                <div className="order-1 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 md:order-2 md:self-start xl:self-auto xl:grid-cols-[minmax(0,75.5fr)_minmax(0,24.5fr)]">
+                  {/* Main preview */}
+                  <div className="relative aspect-[10/7] w-full overflow-hidden rounded-lg border border-white/10 bg-[#17191D]">
+                    {p.shots.map((s, j) => (
+                      <Image
+                        key={s.src}
+                        src={s.src}
+                        alt={s.alt}
+                        fill
+                        priority={i === 0 && j === 0}
+                        sizes="(min-width: 1280px) 50vw, 100vw"
+                        className={`object-cover transition-opacity duration-500 ${
+                          j === current ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Strip: 3 thumbnails visible on phone (4th scrolls), vertical rail on desktop */}
+                  <div className="relative min-w-0 rounded-xl border border-white/10 bg-[#17191D]">
+                    <div
+                      aria-label={`${p.name} screenshots`}
+                      className="flex gap-2 overflow-x-auto p-1.5 [scrollbar-width:none] xl:absolute xl:inset-0 xl:grid xl:grid-cols-1 xl:overflow-x-hidden xl:overflow-y-auto [&::-webkit-scrollbar]:hidden"
+                      style={{ gridAutoRows: "calc((100% - 24px) / 4)" }}
+                    >
+                      {gallery.map((s, j) => {
+                        const index = j + 1;
+                        const selected = index === current;
+                        return (
+                          <button
+                            key={s.src}
+                            onClick={() => setShot(selected ? 0 : index)}
+                            tabIndex={isActive ? 0 : -1}
+                            aria-label={`Show screenshot ${index + 1} of ${p.name}`}
+                            aria-pressed={selected}
+                            className={`relative aspect-[16/10] w-[calc((100%-1rem)/3)] shrink-0 overflow-hidden rounded-md bg-white transition-all duration-300 focus-visible:outline-none xl:aspect-auto xl:w-full ${
+                              selected
+                                ? "ring-2 ring-[#00CFE8]"
+                                : "ring-1 ring-transparent hover:ring-[#00CFE8]/70 focus-visible:ring-[#00CFE8]"
+                            }`}
+                          >
+                            <Image
+                              src={s.src}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1280px) 14vw, 33vw"
+                              className="object-cover object-top"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Left column (details) ── */}
+                <div className="order-2 flex min-w-0 flex-col md:order-1 xl:justify-between xl:py-2">
                   <div>
                     <p className="font-[family-name:var(--font-barlow)] text-xs font-semibold tracking-wide">
                       <span className="text-[#00CFE8]">{pad(i + 1)}</span>
                       <span className="text-[#92979D]"> / {pad(total)}</span>
                     </p>
 
-                    <h3 className="mt-3 font-[family-name:var(--font-barlow)] text-[2.75rem] font-bold uppercase leading-none tracking-tight">
+                    <h3 className="mt-3 font-[family-name:var(--font-barlow)] text-4xl font-bold uppercase leading-none tracking-tight sm:text-[2.75rem] md:text-4xl xl:text-[2.75rem]">
                       {p.name}
                     </h3>
                     <p className="mt-2 font-[family-name:var(--font-barlow)] text-[15px] font-medium text-[#92979D]">
                       {p.category}
                     </p>
 
-                    <p className="mt-5 max-w-[22rem] font-[family-name:var(--font-barlow)] text-[13.5px] font-medium leading-[1.55] text-white/90">
+                    <p className="mt-5 max-w-[22rem] font-[family-name:var(--font-barlow)] text-[13.5px] font-medium leading-[1.55] text-white/90 max-xl:max-w-none">
                       {p.description}
                     </p>
                   </div>
 
-                  <div className="mt-7 flex items-stretch lg:mt-0">
+                  <div className="mt-7 flex items-stretch xl:mt-0">
                     <div className="border-l border-[#00CFE8] pr-6 pl-3">
                       <p className="font-[family-name:var(--font-montserrat)] text-[10px] font-light text-[#92979D]">
                         Client
@@ -310,7 +375,7 @@ export default function FeaturedWork() {
                     </div>
                   </div>
 
-                  <div className="mt-7 lg:mt-0">
+                  <div className="mt-7 xl:mt-0">
                     <p className="font-[family-name:var(--font-montserrat)] text-[10px] font-light text-[#92979D]">
                       Tech Stack
                     </p>
@@ -332,7 +397,7 @@ export default function FeaturedWork() {
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={isActive ? 0 : -1}
-                    className="group mt-8 inline-flex w-fit -skew-x-[20deg] items-stretch pl-2 lg:mt-0"
+                    className="group mt-8 inline-flex w-fit -skew-x-[20deg] items-stretch pl-2 xl:mt-0"
                   >
                     <span className="flex items-center border border-white/50 px-9 py-3 transition-colors duration-300 group-hover:border-[#00CFE8]">
                       <span className="flex skew-x-[20deg] items-center gap-3 font-[family-name:var(--font-montserrat)] text-[10px] font-light uppercase tracking-[0.28em] text-white">
@@ -357,78 +422,20 @@ export default function FeaturedWork() {
                     />
                   </a>
                 </div>
-
-                {/* ── Right column: full-bleed preview + screenshot strip ── */}
-                <div className="grid min-w-0 gap-2 lg:grid-cols-[minmax(0,75.5fr)_minmax(0,24.5fr)]">
-                  {/* Main preview — image fills the whole frame, nothing on top */}
-                  <div className="relative aspect-[10/7] w-full overflow-hidden rounded-lg border border-white/10 bg-[#17191D]">
-                    {p.shots.map((s, j) => (
-                      <Image
-                        key={s.src}
-                        src={s.src}
-                        alt={s.alt}
-                        fill
-                        priority={i === 0 && j === 0}
-                        sizes="(min-width: 1024px) 50vw, 100vw"
-                        className={`object-cover transition-opacity duration-500 ${
-                          j === current ? "opacity-100" : "opacity-0"
-                        }`}
-                      />
-                    ))}
-                  </div>
-
-                  {/* Strip: 4 page screenshots, white cards on a dark rail */}
-                  <div className="relative rounded-xl border border-white/10 bg-[#17191D]">
-                    <div
-                      aria-label={`${p.name} screenshots`}
-                      className="flex gap-2 overflow-x-auto p-1.5 [scrollbar-width:none] lg:absolute lg:inset-0 lg:grid lg:grid-cols-1 lg:overflow-x-hidden lg:overflow-y-auto [&::-webkit-scrollbar]:hidden"
-                      style={{
-                        gridAutoRows: "calc((100% - 24px) / 4)",
-                      }}
-                    >
-                      {gallery.map((s, j) => {
-                        const index = j + 1;
-                        const selected = index === current;
-                        return (
-                          <button
-                            key={s.src}
-                            onClick={() => setShot(selected ? 0 : index)}
-                            tabIndex={isActive ? 0 : -1}
-                            aria-label={`Show screenshot ${index + 1} of ${p.name}`}
-                            aria-pressed={selected}
-                            className={`relative aspect-[2/1] w-40 shrink-0 overflow-hidden rounded-md bg-white transition-all duration-300 focus-visible:outline-none lg:aspect-auto lg:w-full ${
-                              selected
-                                ? "ring-2 ring-[#00CFE8]"
-                                : "ring-1 ring-transparent hover:ring-[#00CFE8]/70 focus-visible:ring-[#00CFE8]"
-                            }`}
-                          >
-                            <Image
-                              src={s.src}
-                              alt=""
-                              fill
-                              sizes="(min-width: 1024px) 14vw, 160px"
-                              className="object-cover object-top"
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
               </article>
             );
           })}
         </div>
 
         {/* ───────── Controls ───────── */}
-        <div className="mt-6 flex items-center justify-end gap-9">
+        <div className="mt-6 flex items-center justify-between gap-6 sm:justify-end sm:gap-9">
           <div className="flex items-center gap-1.5">
             {projects.map((p, i) => (
               <button
                 key={p.slug}
                 onClick={() => goTo(i)}
                 aria-label={`Go to ${p.name}`}
-                className="relative h-[2px] w-8 overflow-hidden bg-white/20 sm:w-9"
+                className="relative h-[2px] w-6 overflow-hidden bg-white/20 sm:w-9"
               >
                 <span
                   className="absolute inset-y-0 left-0 bg-[#00CFE8]"

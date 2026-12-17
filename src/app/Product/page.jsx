@@ -513,7 +513,17 @@ export default function ProductsPage() {
                 <div
                     aria-hidden="true"
                     className="absolute inset-0 -z-20 bg-cover bg-[position:75%_center] bg-no-repeat lg:bg-right"
-                    style={{ backgroundImage: "url('/hero-bg.png')" }}
+                    style={{
+                        backgroundImage: "url('/Images/hero.png')",
+                    }}
+                />
+
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-20 bg-cover bg-center bg-no-repeat md:hidden"
+                    style={{
+                        backgroundImage: "url('/Images/heromob.png')",
+                    }}
                 />
                 <div
                     aria-hidden="true"
