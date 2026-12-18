@@ -1,25 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import emailjs from "@emailjs/browser";
 import dynamic from "next/dynamic";
 
-/**
- * iKRA – Contact section (black section)
- * Next.js (JSX) + Tailwind CSS, inline classes only.
- *
- * Fonts:  Barlow -> var(--font-barlow) | Montserrat 300 -> var(--font-montserrat)
- * Globe:  ./Globe.jsx  (Aceternity GitHub Globe, JSX version)
- * Form:   POSTs JSON to /api/contact
- */
+// Load globe directly from GlobeDemo (client-side only)
+const World = dynamic(
+  () => import("./ui/GlobeDemo").then((mod) => mod.World),
+  { ssr: false }
+);
 
-// three.js needs the browser, so load the globe client-side only
-const World = dynamic(() => import("./Globe").then((m) => m.World), {
-  ssr: false,
-});
-
-const FORM_ENDPOINT = "/api/contact";
-
-/* ───────── Globe config (brand colours) ───────── */
 const globeConfig = {
   pointSize: 4,
   globeColor: "#17191D",
@@ -38,7 +28,7 @@ const globeConfig = {
   arcLength: 0.9,
   rings: 1,
   maxRings: 3,
-  initialPosition: { lat: 21.1458, lng: 79.0882 }, // Nagpur
+  initialPosition: { lat: 21.1458, lng: 79.0882 },
   autoRotate: true,
   autoRotateSpeed: 0.5,
 };
@@ -72,7 +62,6 @@ const arc = (order, from, to, arcAlt, i) => ({
   color: cyan[i % cyan.length],
 });
 
-// defined at module level so the array identity is stable between renders
 const arcs = [
   arc(1, "nagpur", "dubai", 0.15, 0),
   arc(1, "nagpur", "singapore", 0.2, 1),
@@ -91,36 +80,70 @@ const arcs = [
   arc(5, "tokyo", "sanFrancisco", 0.4, 2),
 ];
 
-/* ───────── Shared input styles ───────── */
 const labelCls =
   "font-[var(--font-montserrat)] text-[10px] font-light uppercase tracking-[0.28em] text-[#92979D]";
 
 const fieldCls =
   "mt-2.5 w-full rounded-md border border-white/10 bg-[#0B0B0D] px-4 py-3.5 font-[var(--font-barlow)] text-[15px] font-medium text-white placeholder:text-[#92979D]/60 transition-colors duration-300 hover:border-white/20 focus:border-[#00CFE8] focus:outline-none";
 
-const initial = { name: "", email: "", phone: "", message: "" };
+const initial = {
+  from_name: "",
+  from_email: "",
+  phone: "",
+  message: "",
+};
 
 export default function ContactSection() {
-  const [values, setValues] = useState(initial);
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const formRef = useRef(null);
 
-  const onChange = (e) =>
-    setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
+  const [values, setValues] = useState(initial);
+  const [status, setStatus] = useState("idle");
+
+  const onChange = (e) => {
+    setValues((v) => ({
+      ...v,
+      [e.target.name]: e.target.value,
+    }));
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (status === "sending") return;
+
+    if (status === "sending" || !formRef.current) return;
+
     setStatus("sending");
+
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) throw new Error("Request failed");
+      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+      const ackTemplateId = process.env.NEXT_PUBLIC_EMAILJS_ACK_TEMPLATE_ID;
+      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+      if (!serviceId || !templateId || !ackTemplateId || !publicKey) {
+        throw new Error("EmailJS environment variables are missing.");
+      }
+
+      // 1. Send enquiry email to iKRA Studio
+      await emailjs.sendForm(
+        serviceId,
+        templateId,
+        formRef.current,
+        publicKey
+      );
+
+      // 2. Send acknowledgement email to the customer
+      await emailjs.sendForm(
+        serviceId,
+        ackTemplateId,
+        formRef.current,
+        publicKey
+      );
+
       setValues(initial);
+      formRef.current.reset();
       setStatus("success");
-    } catch {
+    } catch (error) {
+      console.error("EmailJS error:", error);
       setStatus("error");
     }
   };
@@ -134,7 +157,8 @@ export default function ContactSection() {
       className="w-full bg-[#0B0B0D] px-6 py-20 text-white sm:px-10 lg:px-16 lg:py-10"
     >
       <div className="mx-auto max-w-7xl">
-        {/* ───────── Header ───────── */}
+
+        {/* Header */}
         <div>
           <div className="flex items-center gap-6">
             <span className="font-[var(--font-montserrat)] text-xs font-light uppercase tracking-[0.3em] text-white">
@@ -142,20 +166,23 @@ export default function ContactSection() {
             </span>
             <span className="h-px w-16 bg-[#00CFE8]" />
           </div>
+
           <h2
             id="contact-heading"
             className="mt-3 font-[var(--font-barlow)] text-4xl font-bold leading-tight tracking-tight sm:text-[2.75rem]"
           >
             Let’s talk about <span className="text-[#00CFE8]">your idea</span>
           </h2>
+
           <p className="mt-4 max-w-md font-[var(--font-barlow)] text-[15px] font-medium leading-relaxed text-[#92979D]">
             Share a few details and our team will get back to you within one
             working day.
           </p>
         </div>
 
-        {/* ───────── Globe + Form ───────── */}
+        {/* Globe + Form */}
         <div className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-2 lg:gap-12">
+
           {/* Globe */}
           <div
             aria-hidden="true"
@@ -166,23 +193,25 @@ export default function ContactSection() {
             </div>
           </div>
 
-          {/* Form */}
+          {/* Contact Form */}
           <form
+            ref={formRef}
             onSubmit={onSubmit}
             className="order-1 rounded-lg border border-white/10 bg-[#17191D] p-6 sm:p-8 lg:order-2"
           >
             <div className="grid gap-6">
+
               <div>
-                <label htmlFor="name" className={labelCls}>
+                <label htmlFor="from_name" className={labelCls}>
                   Full Name
                 </label>
                 <input
-                  id="name"
-                  name="name"
+                  id="from_name"
+                  name="from_name"
                   type="text"
                   required
                   autoComplete="name"
-                  value={values.name}
+                  value={values.from_name}
                   onChange={onChange}
                   placeholder="John Doe"
                   className={fieldCls}
@@ -191,21 +220,22 @@ export default function ContactSection() {
 
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="email" className={labelCls}>
+                  <label htmlFor="from_email" className={labelCls}>
                     Email Address
                   </label>
                   <input
-                    id="email"
-                    name="email"
+                    id="from_email"
+                    name="from_email"
                     type="email"
                     required
                     autoComplete="email"
-                    value={values.email}
+                    value={values.from_email}
                     onChange={onChange}
                     placeholder="john@example.com"
                     className={fieldCls}
                   />
                 </div>
+
                 <div>
                   <label htmlFor="phone" className={labelCls}>
                     Contact Number
@@ -240,7 +270,7 @@ export default function ContactSection() {
               </div>
             </div>
 
-            {/* Submit – slanted outline CTA with the cyan bar */}
+            {/* Submit */}
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <button
                 type="submit"
@@ -250,6 +280,7 @@ export default function ContactSection() {
                 <span className="flex items-center border border-white/50 px-9 py-3 transition-colors duration-300 group-hover:border-[#00CFE8] group-focus-visible:border-[#00CFE8]">
                   <span className="flex skew-x-[20deg] items-center gap-3 font-[var(--font-montserrat)] text-[10px] font-light uppercase tracking-[0.28em] text-white">
                     {sending ? "Sending…" : "Send Message"}
+
                     <svg
                       viewBox="0 0 24 24"
                       className="h-4 w-4 text-[#00CFE8] transition-transform duration-300 group-hover:translate-x-1"
@@ -265,6 +296,7 @@ export default function ContactSection() {
                     </svg>
                   </span>
                 </span>
+
                 <span
                   aria-hidden="true"
                   className="w-2 bg-[#00CFE8] transition-all duration-300 group-hover:w-3"
@@ -278,8 +310,11 @@ export default function ContactSection() {
                   status === "error" ? "text-[#92979D]" : "text-[#00CFE8]"
                 }`}
               >
-                {status === "success" && "Thanks! We’ll be in touch soon."}
-                {status === "error" && "Something went wrong. Please try again."}
+                {status === "success" &&
+                  "Thanks! We’ll be in touch soon."}
+
+                {status === "error" &&
+                  "Something went wrong. Please try again."}
               </p>
             </div>
           </form>
